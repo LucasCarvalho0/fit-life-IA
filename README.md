@@ -76,3 +76,7 @@ Aplicativo inteligente de treino, nutrição adaptativa e alta performance físi
 O coach usa a API da Groq com o modelo `openai/gpt-oss-120b`. A chave fica no servidor Next.js, e a rota `/api/coach` exige uma sessão autenticada do Supabase. A tela `/coach` recebe o perfil do onboarding e as refeições marcadas como consumidas no diário local deste navegador.
 
 O plano gratuito da Groq tem limites de uso que podem mudar. Consulte os [limites atuais](https://console.groq.com/docs/rate-limits). Para trocar o modelo, defina `GROQ_MODEL` no `.env.local`.
+
+## Correção de cabeçalhos grandes no Vercel
+
+O perfil completo do onboarding não deve ser salvo em `user_metadata`, pois esses dados aumentam o JWT e os cookies de autenticação. Para contas criadas antes dessa correção, rode `04_limpar_perfil_auth_metadata.sql` no SQL Editor do Supabase uma vez e peça ao aluno para apagar os dados do site `fit-life-ia.vercel.app` no navegador antes de entrar novamente.

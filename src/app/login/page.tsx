@@ -146,6 +146,13 @@ export default function LoginPage() {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw new Error(translateError(error.message));
 
+        if (data.user?.user_metadata?.profile) {
+          const { error: metadataError } = await supabase.auth.updateUser({
+            data: { profile: null },
+          });
+          if (!metadataError) await supabase.auth.refreshSession();
+        }
+
         localStorage.setItem("fitlife_saved_email", email);
         setSuccessMessage("Login realizado! Entrando...");
 

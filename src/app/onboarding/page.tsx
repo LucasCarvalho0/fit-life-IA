@@ -232,7 +232,8 @@ export default function OnboardingPage() {
         data: {
           first_name: firstName,
           onboarding_completed: true,
-          profile: profileData,
+          // Keep the full profile out of user_metadata/JWT cookies.
+          profile: null,
         },
       });
     } catch {

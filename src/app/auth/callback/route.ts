@@ -32,6 +32,16 @@ export async function GET(request: Request) {
 
     const { data: exchangeData, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error && exchangeData?.user) {
+      // Remove legacy profile data from user_metadata to keep the session cookie small.
+      if (exchangeData.user.user_metadata?.profile) {
+        const { error: metadataError } = await supabase.auth.updateUser({
+          data: { profile: null },
+        });
+
+        if (!metadataError) {
+          await supabase.auth.refreshSession();
+        }
+      }
       // Se já completou o onboarding, vai para o dashboard; senão, vai para o questionário
       const hasCompletedOnboarding = exchangeData.user.user_metadata?.onboarding_completed;
       const target = hasCompletedOnboarding ? "/dashboard" : "/onboarding";
