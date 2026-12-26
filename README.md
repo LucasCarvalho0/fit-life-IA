@@ -53,7 +53,7 @@ Aplicativo inteligente de treino, nutrição adaptativa e alta performance físi
    ```bash
    cp .env.example .env.local
    ```
-   Preencha suas chaves do Supabase.
+   Preencha as variáveis do Supabase e `GROQ_API_KEY`. Crie a chave da Groq em [console.groq.com](https://console.groq.com/) e mantenha-a somente no `.env.local` (ela não deve começar com `NEXT_PUBLIC_`). O modelo padrão é `openai/gpt-oss-120b`.
 
 4. Inicie o servidor de desenvolvimento:
    ```bash
@@ -70,3 +70,9 @@ Aplicativo inteligente de treino, nutrição adaptativa e alta performance físi
    ```bash
    npm run build
    ```
+
+## Coach FitLife
+
+O coach usa a API da Groq com o modelo `openai/gpt-oss-120b`. A chave fica no servidor Next.js, e a rota `/api/coach` exige uma sessão autenticada do Supabase. A tela `/coach` recebe o perfil do onboarding e as refeições marcadas como consumidas no diário local deste navegador.
+
+O plano gratuito da Groq tem limites de uso que podem mudar. Consulte os [limites atuais](https://console.groq.com/docs/rate-limits). Para trocar o modelo, defina `GROQ_MODEL` no `.env.local`.

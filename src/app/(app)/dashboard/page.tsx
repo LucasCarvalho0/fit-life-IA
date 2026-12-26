@@ -166,6 +166,22 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        <Link
+          href="/coach"
+          className="flex min-h-20 items-center gap-3 rounded-2xl border border-ai/20 bg-gradient-to-r from-ai/10 to-surface-container p-4 transition-colors hover:border-ai/40"
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ai/15 text-ai">
+            <span className="material-symbols-outlined text-[22px]">neurology</span>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-on-surface">Conversar com o coach IA</span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-on-surface-variant">
+              Tire dúvidas sobre treino, cardio e trocas de alimentos.
+            </span>
+          </span>
+          <span className="material-symbols-outlined shrink-0 text-[20px] text-ai">arrow_forward</span>
+        </Link>
+
         {/* 2. Card Hero de Treino do Dia */}
         <section className="relative overflow-hidden rounded-2xl bg-surface-container p-4 border border-white/5 shadow-xl flex flex-col gap-4">
           <div className="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-primary/10 blur-3xl pointer-events-none" />

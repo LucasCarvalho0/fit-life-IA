@@ -142,6 +142,7 @@ const INITIAL_MEALS: Meal[] = [
 
 export default function AlimentacaoPage() {
   const [meals, setMeals] = useState<Meal[]>(INITIAL_MEALS);
+  const [mealsReady, setMealsReady] = useState(false);
   const [userWeight, setUserWeight] = useState(75);
   const [waterGoal, setWaterGoal] = useState(3000);
   const [creatineDose, setCreatineDose] = useState(5.0);
@@ -154,6 +155,17 @@ export default function AlimentacaoPage() {
 
   // Carregar dados de peso e metas reais do atleta
   useEffect(() => {
+    const savedMeals = localStorage.getItem("fitlife_meals");
+    if (savedMeals) {
+      try {
+        const parsed = JSON.parse(savedMeals);
+        if (Array.isArray(parsed)) setMeals(parsed as Meal[]);
+      } catch {
+        // Mantém as refeições iniciais se o cache local estiver inválido.
+      }
+    }
+    setMealsReady(true);
+
     const profileStr = localStorage.getItem("fitlife_profile");
     if (profileStr) {
       try {
@@ -169,6 +181,12 @@ export default function AlimentacaoPage() {
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (mealsReady) {
+      localStorage.setItem("fitlife_meals", JSON.stringify(meals));
+    }
+  }, [meals, mealsReady]);
 
   const activeMeal = meals.find((m) => m.id === activeMealId) ?? null;
 
