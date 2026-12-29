@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 interface Exercise {
@@ -94,6 +94,45 @@ const EXERCISES: Record<string, Exercise[]> = {
   ],
   B: [
     {
+      id: "ex8",
+      name: "Remada Unilateral com Halter",
+      category: "Costas - Controle unilateral",
+      machine: "Banco + halter",
+      sets: "3 séries",
+      reps: "10-12 reps",
+      rir: "RIR 2",
+      rest: "75s",
+      lastWeight: "A definir",
+      targetWeight: "A definir",
+      tips: "Mantenha o tronco apoiado e conduza o cotovelo em direção ao quadril.",
+    },
+    {
+      id: "ex9",
+      name: "Face Pull na Polia",
+      category: "Deltoide posterior / escapulares",
+      machine: "Polia alta + corda",
+      sets: "3 séries",
+      reps: "12-15 reps",
+      rir: "RIR 2",
+      rest: "60s",
+      lastWeight: "A definir",
+      targetWeight: "A definir",
+      tips: "Use carga controlada e mantenha os ombros confortáveis durante o movimento.",
+    },
+    {
+      id: "ex10",
+      name: "Rosca Direta com Halteres",
+      category: "Bíceps",
+      machine: "Halteres",
+      sets: "3 séries",
+      reps: "10-12 reps",
+      rir: "RIR 2",
+      rest: "60s",
+      lastWeight: "A definir",
+      targetWeight: "A definir",
+      tips: "Evite balançar o tronco e use uma amplitude confortável.",
+    },
+    {
       id: "ex6",
       name: "Puxada Alta na Polia (Pronada)",
       category: "Costas - Largura",
@@ -124,6 +163,16 @@ const EXERCISES: Record<string, Exercise[]> = {
 
 export default function TreinoPage() {
   const [activeSplit, setActiveSplit] = useState("A");
+  const [goal, setGoal] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      const savedProfile = localStorage.getItem("fitlife_profile");
+      if (savedProfile) setGoal(JSON.parse(savedProfile).goal ?? null);
+    } catch {
+      setGoal(null);
+    }
+  }, []);
+  const shouldShowCardio = goal === "cutting" || goal === "conditioning";
   const exercises: Exercise[] = EXERCISES[activeSplit] ?? EXERCISES["A"] ?? [];
 
   return (
@@ -286,6 +335,15 @@ export default function TreinoPage() {
           </div>
         </section>
 
+        {shouldShowCardio && (
+          <section className="rounded-2xl border border-primary/20 bg-primary/10 p-4 flex flex-col gap-1.5" aria-label="Cardio recomendado">
+            <div className="flex items-center gap-2 text-primary">
+              <span className="material-symbols-outlined">directions_run</span>
+              <h3 className="text-sm font-bold">Cardio complementar</h3>
+            </div>
+            <p className="text-xs text-on-surface">20 a 30 min em intensidade leve a moderada, ajustando pelo condicionamento e pela recuperação. Você pode fazer após a musculação ou em outro horário.</p>
+          </section>
+        )}
         {/* Exercise List */}
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">

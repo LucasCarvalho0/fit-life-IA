@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { calculateWaterTargetMl } from "@/calculations/hydration";
 
 // ─── Tipos do Onboarding ──────────────────────────────────────────────────────
 type Gender = "male" | "female";
@@ -31,7 +32,7 @@ export default function OnboardingPage() {
   const router = useRouter();
 
   // Etapa atual (1 a 5)
-  const [step, setStep] = useState(2); // Inicia na Etapa 2 (Biometria) ou 1 se não tiver nome
+  const [step, setStep] = useState(1);
   const [generating, setGenerating] = useState(false);
 
   // Etapa 1: Boas-vindas
@@ -66,6 +67,12 @@ export default function OnboardingPage() {
   // Etapa 5: Equipamentos & Estrutura
   const [gym, setGym] = useState<GymType>("smartfit");
   const [selectedDays, setSelectedDays] = useState<number[]>([1, 2, 3, 4, 5]); // Seg-Sex
+  const [equipmentAvailability, setEquipmentAvailability] = useState([true, true, true, true, true, false, true]);
+
+  const goToStep = (nextStep: number) => {
+    setStep(nextStep);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Carregar dados salvos ou sessão
   useEffect(() => {
@@ -77,13 +84,14 @@ export default function OnboardingPage() {
           const meta = data.user.user_metadata || {};
           if (meta.first_name) setFirstName(meta.first_name);
           else if (data.user.email) setFirstName(data.user.email.split("@")[0] ?? "");
+          if (meta.onboarding_completed) router.replace("/dashboard");
         }
       } catch {
         // fallback
       }
     };
     loadSession();
-  }, []);
+  }, [router]);
 
   // Cálculo da TMB Mifflin-St Jeor em tempo real
   const calculateLiveBMR = () => {
@@ -120,6 +128,14 @@ export default function OnboardingPage() {
   };
 
   const workoutSplit = getSuggestedWorkoutSplit(frequencyDays);
+  const mealLabels = ["Café da manhã", "Lanche da manhã", "Almoço", "Lanche da tarde", "Jantar", "Ceia"];
+  const wakeMinutes = Number(wakeTime.slice(0, 2)) * 60 + Number(wakeTime.slice(3, 5));
+  let sleepMinutes = Number(sleepTime.slice(0, 2)) * 60 + Number(sleepTime.slice(3, 5));
+  if (sleepMinutes <= wakeMinutes) sleepMinutes += 24 * 60;
+  const mealTimes = Array.from({ length: mealCount }, (_, index) => {
+    const minute = Math.round((wakeMinutes + 60 + ((sleepMinutes - 120) - (wakeMinutes + 60)) * index / Math.max(1, mealCount - 1)) % (24 * 60));
+    return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+  });
 
   // Manipuladores de inputs com sincronização numérica e validação
   const handleAgeChange = (valStr: string) => {
@@ -182,7 +198,7 @@ export default function OnboardingPage() {
     const protein = Math.round(weight * 2.1);
     const fat = Math.round((targetCalories * 0.25) / 9);
     const carbs = Math.max(50, Math.round((targetCalories - protein * 4 - fat * 9) / 4));
-    const waterMl = Math.round(weight * 40);
+    const waterMl = calculateWaterTargetMl(weight);
     const creatineGrams = Math.max(3, Math.round(weight * 0.07 * 10) / 10);
 
     const plan: CalculatedPlan = {
@@ -217,6 +233,7 @@ export default function OnboardingPage() {
       mealCount,
       gym,
       selectedDays,
+      equipmentAvailability,
       plan,
       onboarding_completed: true,
       updated_at: new Date().toISOString(),
@@ -292,7 +309,7 @@ export default function OnboardingPage() {
 
             <button
               type="button"
-              onClick={() => setStep(2)}
+              onClick={() => goToStep(2)}
               className="w-full py-3.5 rounded-xl bg-primary text-on-primary font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all flex items-center justify-center gap-2"
             >
               <span>Continuar para Biometria</span>
@@ -311,7 +328,7 @@ export default function OnboardingPage() {
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
+                  onClick={() => goToStep(1)}
                   className="w-9 h-9 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition-transform"
                 >
                   <span className="material-symbols-outlined text-[20px]">arrow_back</span>
@@ -662,7 +679,7 @@ export default function OnboardingPage() {
             <div className="flex flex-col gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setStep(3)}
+                onClick={() => goToStep(3)}
                 className="w-full py-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-lg shadow-primary/20 active:scale-95 transition-all flex items-center justify-center gap-2"
               >
                 <span>Continuar para Objetivos</span>
@@ -686,7 +703,7 @@ export default function OnboardingPage() {
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
+                  onClick={() => goToStep(2)}
                   className="w-9 h-9 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition-transform"
                 >
                   <span className="material-symbols-outlined text-[20px]">arrow_back</span>
@@ -918,7 +935,7 @@ export default function OnboardingPage() {
                   <div className="flex flex-col">
                     <span className="text-on-surface-variant text-[10px]">Hidratação Sugerida:</span>
                     <span className="font-mono font-bold text-primary">
-                      {((weight * 40) / 1000).toFixed(1)} L/dia (40ml/kg)
+                      {(calculateWaterTargetMl(weight) / 1000).toFixed(1)} L/dia (estimativa de 40 ml/kg)
                     </span>
                   </div>
                   <div className="flex flex-col">
@@ -979,7 +996,7 @@ export default function OnboardingPage() {
             <div className="flex flex-col gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setStep(4)}
+                onClick={() => goToStep(4)}
                 className="w-full py-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-lg shadow-primary/20 active:scale-95 transition-all flex items-center justify-center gap-2"
               >
                 <span>Continuar para Rotina &amp; Horários</span>
@@ -1003,7 +1020,7 @@ export default function OnboardingPage() {
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => setStep(3)}
+                  onClick={() => goToStep(3)}
                   className="w-9 h-9 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition-transform"
                 >
                   <span className="material-symbols-outlined text-[20px]">arrow_back</span>
@@ -1215,26 +1232,13 @@ export default function OnboardingPage() {
                   Cronograma Circadiano Sugerido
                 </span>
                 <div className="flex flex-col gap-1 text-[11px] text-on-surface-variant">
-                  <div className="flex items-center justify-between p-2 rounded-lg bg-surface-container-low border border-white/5">
-                    <span className="font-mono text-primary font-bold">07:00</span>
-                    <span className="text-on-surface">Café da Manhã Energético</span>
-                    <span className="material-symbols-outlined text-[14px]">coffee</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 rounded-lg bg-surface-container-low border border-white/5">
-                    <span className="font-mono text-primary font-bold">12:30</span>
-                    <span className="text-on-surface">Almoço Anabólico Completo</span>
-                    <span className="material-symbols-outlined text-[14px]">lunch_dining</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 rounded-lg bg-surface-container-low border border-white/5">
-                    <span className="font-mono text-tertiary font-bold">17:15</span>
-                    <span className="text-tertiary font-semibold">Pré-Treino de Absorção Rápida</span>
-                    <span className="material-symbols-outlined text-[14px]">bolt</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 rounded-lg bg-surface-container-low border border-white/5">
-                    <span className="font-mono text-primary font-bold">20:45</span>
-                    <span className="text-on-surface">Jantar &amp; Ceia de Recomposição</span>
-                    <span className="material-symbols-outlined text-[14px]">dinner_dining</span>
-                  </div>
+                  {mealTimes.map((time, index) => (
+                    <div key={`${mealLabels[index]}-${time}`} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface-container-low border border-white/5">
+                      <span className="font-mono text-primary font-bold">{time}</span>
+                      <span className="text-on-surface">{mealLabels[index]}</span>
+                      <span className="material-symbols-outlined text-[14px]">{index === 0 ? "coffee" : index === mealCount - 1 ? "dinner_dining" : "restaurant"}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>
@@ -1243,7 +1247,7 @@ export default function OnboardingPage() {
             <div className="flex flex-col gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setStep(5)}
+                onClick={() => goToStep(5)}
                 className="w-full py-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-lg shadow-primary/20 active:scale-95 transition-all flex items-center justify-center gap-2"
               >
                 <span>Continuar para Equipamentos &amp; Academia</span>
@@ -1267,7 +1271,7 @@ export default function OnboardingPage() {
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => setStep(4)}
+                  onClick={() => goToStep(4)}
                   className="w-9 h-9 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition-transform"
                 >
                   <span className="material-symbols-outlined text-[20px]">arrow_back</span>
@@ -1341,8 +1345,8 @@ export default function OnboardingPage() {
                   },
                   {
                     id: "neighborhood",
-                    title: "Academia de Ferro / Tradicional",
-                    subtitle: "Foco em anilhas olímpicas, bancos pesados e halteres",
+                    title: "Academia de bairro",
+                    subtitle: "Equipamentos básicos, pesos livres e máquinas essenciais",
                     icon: "fitness_center",
                   },
                   {
@@ -1409,7 +1413,7 @@ export default function OnboardingPage() {
             <section className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-bold text-on-surface">Inventário Individual</h2>
-                <span className="text-[10px] text-primary font-bold">6/7 Selecionados</span>
+                <span className="text-[10px] text-primary font-bold">{equipmentAvailability.filter(Boolean).length}/7 Selecionados</span>
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -1459,6 +1463,11 @@ export default function OnboardingPage() {
                 ].map((item, idx) => (
                   <div
                     key={idx}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={equipmentAvailability[idx]}
+                    onClick={() => setEquipmentAvailability((current) => current.map((enabled, index) => index === idx ? !enabled : enabled))}
+                    onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setEquipmentAvailability((current) => current.map((enabled, index) => index === idx ? !enabled : enabled)); } }}
                     className="flex items-center justify-between p-3 rounded-xl bg-surface-container border border-white/5 hover:bg-surface-container-high transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 pr-2">
@@ -1472,11 +1481,11 @@ export default function OnboardingPage() {
                     </div>
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                        item.checked ? "bg-primary/20 text-primary" : "bg-surface-container-highest text-on-surface-variant"
+                        equipmentAvailability[idx] ? "bg-primary/20 text-primary" : "bg-surface-container-highest text-on-surface-variant"
                       }`}
                     >
                       <span className="material-symbols-outlined text-[16px]">
-                        {item.checked ? "check_circle" : "radio_button_unchecked"}
+                        {equipmentAvailability[idx] ? "check_circle" : "radio_button_unchecked"}
                       </span>
                     </div>
                   </div>

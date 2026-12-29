@@ -111,6 +111,7 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient();
+      const normalizedEmail = email.trim().toLowerCase();
 
       if (mode === "register") {
         if (!firstName.trim()) throw new Error("Digite seu nome.");
@@ -118,9 +119,10 @@ export default function LoginPage() {
         if (password !== confirmPassword) throw new Error("As senhas digitadas não coincidem.");
 
         const { data, error } = await supabase.auth.signUp({
-          email,
+          email: normalizedEmail,
           password,
           options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
             data: {
               first_name: firstName,
               last_name: lastName,
@@ -132,7 +134,7 @@ export default function LoginPage() {
 
         if (error) throw new Error(translateError(error.message));
 
-        localStorage.setItem("fitlife_saved_email", email);
+        localStorage.setItem("fitlife_saved_email", normalizedEmail);
 
         if (data?.user && !data.session) {
           setSuccessMessage("✅ Conta criada! Verifique seu e-mail para confirmar o cadastro e depois faça login.");
@@ -143,7 +145,7 @@ export default function LoginPage() {
         setSuccessMessage("Conta criada com sucesso! Redirecionando para o questionário...");
         setTimeout(() => router.push("/onboarding"), 900);
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
         if (error) throw new Error(translateError(error.message));
 
         if (data.user?.user_metadata?.profile) {
@@ -153,7 +155,7 @@ export default function LoginPage() {
           if (!metadataError) await supabase.auth.refreshSession();
         }
 
-        localStorage.setItem("fitlife_saved_email", email);
+        localStorage.setItem("fitlife_saved_email", normalizedEmail);
         setSuccessMessage("Login realizado! Entrando...");
 
         const hasOnboarding = data.user?.user_metadata?.onboarding_completed;

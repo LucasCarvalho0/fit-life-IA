@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { FitLifeLogo } from "@/components/brand/logo";
+import { calculateWaterTargetMl } from "@/calculations/hydration";
 
 export default function DashboardPage() {
   const [userName, setUserName] = useState("Atleta");
@@ -51,7 +52,7 @@ export default function DashboardPage() {
             const parsed = JSON.parse(profileStr);
             if (parsed.weight) {
               const w = Number(parsed.weight);
-              setWaterTarget(Math.round(w * 40));
+              setWaterTarget(calculateWaterTargetMl(w));
               setCreatineDose(Math.max(3, Math.round(w * 0.07 * 10) / 10));
             }
           }
@@ -63,7 +64,7 @@ export default function DashboardPage() {
             if (parsed.firstName) setUserName(parsed.firstName);
             if (parsed.weight) {
               const w = Number(parsed.weight);
-              setWaterTarget(Math.round(w * 40));
+              setWaterTarget(calculateWaterTargetMl(w));
               setCreatineDose(Math.max(3, Math.round(w * 0.07 * 10) / 10));
             }
           }

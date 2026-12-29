@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { calculateWaterTargetMl } from "@/calculations/hydration";
 
 interface MealItem {
   name: string;
@@ -173,7 +174,7 @@ export default function AlimentacaoPage() {
         if (p.weight) {
           const w = Number(p.weight);
           setUserWeight(w);
-          setWaterGoal(Math.round(w * 40)); // Fórmula Cariani: 40ml por kg de peso
+          setWaterGoal(calculateWaterTargetMl(w));
           setCreatineDose(Math.max(3, Math.round(w * 0.07 * 10) / 10)); // 0.07g/kg
         }
       } catch {
