@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Middleware leve para o Edge Runtime do Vercel.
+ * Proxy leve para o runtime de borda do Vercel.
  * Detecta sessão via cookie do Supabase (sem chamada de rede).
  * Proteção detalhada de rotas é feita nas próprias páginas via Server Components.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Detecta sessão Supabase pelo cookie (padrão sb-*-auth-token)
@@ -26,6 +26,7 @@ export function middleware(request: NextRequest) {
 
   // Rotas públicas (não precisam de login)
   const isPublicRoute =
+    pathname.startsWith("/.well-known/") ||
     pathname === "/login" ||
     pathname === "/signup" ||
     pathname.startsWith("/auth") ||
