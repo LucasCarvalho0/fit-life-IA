@@ -18,10 +18,13 @@ interface Exercise {
 }
 
 const WORKOUT_SPLITS = [
-  { id: "A", name: "Treino A", focus: "Peitoral, Deltoides & Tríceps", status: "Hoje", tag: "HOJE", current: true },
-  { id: "B", name: "Treino B", focus: "Dorsal, Trapézio & Bíceps", status: "Próximo", tag: "Amanhã" },
-  { id: "C", name: "Treino C", focus: "Quadríceps, Posterior & Panturrilhas", status: "Próximo", tag: "Quinta" },
-  { id: "D", name: "Treino D", focus: "Ombros Completo & Abdômen", status: "Próximo", tag: "Sexta" },
+  { id: "A", name: "Treino A", focus: "Empurrar: peito, ombros e tr?ceps" },
+  { id: "B", name: "Treino B", focus: "Puxar: costas e b?ceps" },
+  { id: "C", name: "Treino C", focus: "Pernas: quadr?ceps e panturrilhas" },
+  { id: "D", name: "Treino D", focus: "Parte superior: for?a e volume" },
+  { id: "E", name: "Treino E", focus: "Pernas: posterior e gl?teos" },
+  { id: "F", name: "Treino F", focus: "Parte superior: varia??o" },
+  { id: "G", name: "Treino G", focus: "Recupera??o ativa e mobilidade" },
 ];
 
 const EXERCISES: Record<string, Exercise[]> = {
@@ -161,19 +164,86 @@ const EXERCISES: Record<string, Exercise[]> = {
   ],
 };
 
+function createExercise(id: string, name: string, category: string, machine: string, tips: string): Exercise {
+  return { id, name, category, machine, sets: "3 s?ries", reps: "8-12 reps", rir: "RIR 2-3", rest: "75s", lastWeight: "A definir", targetWeight: "A definir", tips };
+}
+
+const EXTRA_EXERCISES: Record<string, Exercise[]> = {
+  C: [
+    createExercise("c1", "Agachamento no Smith", "Quadr?ceps e gl?teos", "Smith / barra guiada", "Use amplitude confort?vel e mantenha os p?s firmes."),
+    createExercise("c2", "Leg Press 45?", "Quadr?ceps", "Leg press", "Des?a sem tirar o quadril do encosto."),
+    createExercise("c3", "Cadeira Extensora", "Quadr?ceps", "Cadeira extensora", "Suba com controle e evite impulso."),
+    createExercise("c4", "Mesa Flexora", "Posterior de coxa", "Mesa flexora", "Controle a volta e mantenha o quadril apoiado."),
+    createExercise("c5", "Panturrilha no Leg Press", "Panturrilhas", "Leg press", "Fa?a amplitude confort?vel sem quicar no final."),
+  ],
+  D: [
+    createExercise("d1", "Supino Inclinado com Halteres", "Peito", "Banco inclinado + halteres", "Mantenha os ombros apoiados e controle a descida."),
+    createExercise("d2", "Remada com Apoio no Peito", "Costas", "Banco inclinado + halteres", "Puxe os cotovelos para tr?s sem encolher os ombros."),
+    createExercise("d3", "Desenvolvimento na M?quina", "Ombros", "M?quina de ombros", "Use uma amplitude sem desconforto."),
+    createExercise("d4", "Eleva??o Lateral com Halteres", "Deltoide lateral", "Halteres", "Eleve at? uma altura confort?vel sem embalo."),
+    createExercise("d5", "Tr?ceps na Corda", "Tr?ceps", "Polia alta + corda", "Mantenha os cotovelos pr?ximos ao corpo."),
+  ],
+  E: [
+    createExercise("e1", "Levantamento Romeno com Halteres", "Posterior e gl?teos", "Halteres", "Leve o quadril para tr?s e mantenha a coluna neutra."),
+    createExercise("e2", "Hip Thrust", "Gl?teos", "Banco + barra ou m?quina", "Finalize contraindo os gl?teos sem hiperestender a lombar."),
+    createExercise("e3", "Cadeira Flexora", "Posterior de coxa", "Cadeira flexora", "Fa?a a flex?o com controle e sem tirar o quadril do banco."),
+    createExercise("e4", "Agachamento B?lgaro", "Gl?teos e quadr?ceps", "Banco + halteres", "Use apoio se necess?rio e ajuste a passada ao seu conforto."),
+    createExercise("e5", "Panturrilha em P?", "Panturrilhas", "M?quina ou halteres", "Suba e des?a com controle."),
+  ],
+  F: [
+    createExercise("f1", "Puxada Neutra", "Costas", "Polia alta + pegador neutro", "Puxe os cotovelos para baixo sem balan?ar o tronco."),
+    createExercise("f2", "Remada Unilateral na Polia", "Costas", "Polia baixa", "Mantenha o tronco est?vel e iguale os lados."),
+    createExercise("f3", "Crucifixo Inverso", "Deltoide posterior", "Peck deck ou halteres", "Use carga leve e controle a abertura."),
+    createExercise("f4", "Rosca Martelo", "B?ceps e antebra?o", "Halteres", "Mantenha os punhos neutros e evite balan?ar."),
+    createExercise("f5", "Rosca na Polia", "B?ceps", "Polia baixa", "Mantenha os cotovelos pr?ximos ao tronco."),
+  ],
+  G: [
+    createExercise("g1", "Caminhada leve", "Recupera??o cardiovascular", "Esteira ou ?rea externa", "Mantenha ritmo confort?vel e consiga conversar."),
+    createExercise("g2", "Mobilidade de quadril", "Mobilidade", "Peso corporal", "Fa?a movimentos suaves, sem for?ar dor ou amplitude."),
+    createExercise("g3", "Mobilidade tor?cica", "Mobilidade", "Peso corporal", "Respire com calma e fa?a movimentos controlados."),
+  ],
+};
+
+const getExercises = (id: string): Exercise[] => EXERCISES[id] ?? EXTRA_EXERCISES[id] ?? [];
+
+const getWorkoutDays = (frequency: number) => {
+  if (frequency === 1) {
+    const fullBody = [...getExercises("A").slice(0, 2), ...getExercises("B").slice(0, 1), ...getExercises("C").slice(0, 2), ...getExercises("D").slice(3, 4)];
+    return [{ id: "A", name: "Treino A", focus: "Corpo inteiro", tag: "HOJE", exercises: fullBody }];
+  }
+  if (frequency === 2) {
+    return [
+      { id: "A", name: "Treino A", focus: "Parte superior", tag: "HOJE", exercises: [...getExercises("A").slice(0, 2), ...getExercises("B").slice(0, 3)] },
+      { id: "B", name: "Treino B", focus: "Pernas: quadriceps e posterior", tag: "PROXIMO", exercises: [...getExercises("C"), ...getExercises("E").slice(0, 2)] },
+    ];
+  }
+  const ids = frequency === 3 ? ["A", "B", "C"] : frequency === 4 ? ["A", "C", "B", "E"] : frequency === 5 ? ["A", "B", "C", "D", "E"] : ["A", "B", "C", "D", "F", "E", "G"].slice(0, frequency);
+  return ids.map((id, index) => {
+    const split = WORKOUT_SPLITS.find((item) => item.id === id)!;
+    return { ...split, tag: index === 0 ? "HOJE" : "PROXIMO", exercises: getExercises(id) };
+  });
+};
+
 export default function TreinoPage() {
   const [activeSplit, setActiveSplit] = useState("A");
   const [goal, setGoal] = useState<string | null>(null);
+  const [frequencyDays, setFrequencyDays] = useState(5);
   useEffect(() => {
     try {
       const savedProfile = localStorage.getItem("fitlife_profile");
-      if (savedProfile) setGoal(JSON.parse(savedProfile).goal ?? null);
+      if (savedProfile) {
+        const profile = JSON.parse(savedProfile);
+        setGoal(profile.goal ?? null);
+        setFrequencyDays(Math.min(7, Math.max(1, Number(profile.frequencyDays) || 5)));
+      }
     } catch {
       setGoal(null);
     }
   }, []);
-  const shouldShowCardio = goal === "cutting" || goal === "conditioning";
-  const exercises: Exercise[] = EXERCISES[activeSplit] ?? EXERCISES["A"] ?? [];
+  const workoutDays = getWorkoutDays(frequencyDays);
+  const activeWorkout = workoutDays.find((day) => day.id === activeSplit) ?? workoutDays[0] ?? { id: "A", name: "Treino A", focus: "Corpo inteiro", tag: "HOJE", exercises: getExercises("A") };
+  const exercises: Exercise[] = activeWorkout.exercises;
+  const cardioMinutes = goal === "cutting" || goal === "conditioning" ? "20-30 min" : "15-20 min";
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-surface">
@@ -208,15 +278,13 @@ export default function TreinoPage() {
             </span>
           </div>
           <h2 className="font-display text-xl font-bold text-on-surface">Divisão Muscular Prescrita</h2>
-          <p className="text-xs text-on-surface-variant">
-            Seu treino de hoje foca em peitoral, deltoides e tríceps para estabelecer as cargas de referência.
-          </p>
+          <p className="text-xs text-on-surface-variant">Treino de hoje: {activeWorkout.focus}. O plano mostra {frequencyDays} dia(s) de musculacao na semana e inclui cardio em cada sessao exibida.</p>
         </section>
 
         {/* Workout Split Switcher */}
         <section className="w-full">
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {WORKOUT_SPLITS.map((split) => {
+            {workoutDays.map((split) => {
               const isSelected = activeSplit === split.id;
               return (
                 <button
@@ -248,7 +316,7 @@ export default function TreinoPage() {
                   </div>
                   <p className="text-xs font-semibold text-on-surface line-clamp-1">{split.focus}</p>
                   <span className="text-[10px] text-on-surface-variant">
-                    {split.id === "A" ? "5 exercícios • 15 séries" : "Exercícios calibrados"}
+                    {split.exercises.length} exercícios • {frequencyDays}x/semana
                   </span>
                 </button>
               );
@@ -307,9 +375,9 @@ export default function TreinoPage() {
               <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
                 Treino de Hoje
               </span>
-              <h3 className="font-display text-lg font-bold text-on-surface">Treino A: Peitoral, Deltoides &amp; Tríceps</h3>
+              <h3 className="font-display text-lg font-bold text-on-surface">{activeWorkout.name}: {activeWorkout.focus}</h3>
               <p className="text-xs text-on-surface-variant mt-0.5">
-                Estimativa: 45 min • 15 séries • 5 exercícios
+                Estimativa: {activeWorkout.exercises.length * 8 + 15} min • {activeWorkout.exercises.length} exercícios • cardio incluído
               </p>
             </div>
             <div className="w-10 h-10 rounded-xl bg-surface-container-high border border-white/5 flex items-center justify-center text-primary shrink-0">
@@ -335,15 +403,13 @@ export default function TreinoPage() {
           </div>
         </section>
 
-        {shouldShowCardio && (
-          <section className="rounded-2xl border border-primary/20 bg-primary/10 p-4 flex flex-col gap-1.5" aria-label="Cardio recomendado">
-            <div className="flex items-center gap-2 text-primary">
-              <span className="material-symbols-outlined">directions_run</span>
-              <h3 className="text-sm font-bold">Cardio complementar</h3>
-            </div>
-            <p className="text-xs text-on-surface">20 a 30 min em intensidade leve a moderada, ajustando pelo condicionamento e pela recuperação. Você pode fazer após a musculação ou em outro horário.</p>
-          </section>
-        )}
+        <section className="rounded-2xl border border-primary/20 bg-primary/10 p-4 flex flex-col gap-1.5" aria-label="Cardio recomendado">
+          <div className="flex items-center gap-2 text-primary">
+            <span className="material-symbols-outlined">directions_run</span>
+            <h3 className="text-sm font-bold">Cardio do {activeWorkout.name}</h3>
+          </div>
+          <p className="text-xs text-on-surface">{cardioMinutes} em intensidade leve a moderada ap?s a muscula??o ou em outro hor?rio. Ajuste o ritmo ? sua recupera??o e interrompa se sentir dor ou mal-estar.</p>
+        </section>
         {/* Exercise List */}
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">
